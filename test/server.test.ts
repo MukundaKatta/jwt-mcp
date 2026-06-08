@@ -43,3 +43,15 @@ test('handles base64url segments without padding', () => {
   const r = decodeJwt(t);
   assert.deepEqual(r.payload, { user: 'a' });
 });
+
+test('rejects a payload that is a JSON array, not an object', () => {
+  const hdr = Buffer.from('{"alg":"none"}', 'utf8').toString('base64url');
+  const arr = Buffer.from('[1,2,3]', 'utf8').toString('base64url');
+  assert.throws(() => decodeJwt(`${hdr}.${arr}.sig`), /payload is not a JSON object/);
+});
+
+test('rejects a header that is a JSON primitive, not an object', () => {
+  const num = Buffer.from('42', 'utf8').toString('base64url');
+  const payload = Buffer.from('{"sub":"1"}', 'utf8').toString('base64url');
+  assert.throws(() => decodeJwt(`${num}.${payload}.sig`), /header is not a JSON object/);
+});

@@ -6,7 +6,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 export interface DecodedJwt {
   header: Record<string, unknown>;
@@ -33,15 +33,16 @@ export function decodeJwt(token: string, now = Date.now()): DecodedJwt {
 
 function parseSegment(seg: string, kind: string): Record<string, unknown> {
   const json = Buffer.from(seg, 'base64url').toString('utf8');
+  let v: unknown;
   try {
-    const v = JSON.parse(json);
-    if (typeof v !== 'object' || v === null) {
-      throw new Error(`${kind} is not a JSON object`);
-    }
-    return v as Record<string, unknown>;
+    v = JSON.parse(json);
   } catch (e) {
     throw new Error(`failed to parse ${kind}: ${(e as Error).message}`);
   }
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) {
+    throw new Error(`${kind} is not a JSON object`);
+  }
+  return v as Record<string, unknown>;
 }
 
 const server = new Server({ name: 'jwt', version: VERSION }, { capabilities: { tools: {} } });
